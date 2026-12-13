@@ -28,6 +28,12 @@
 7. Declarative Automation Bundles + GitHub Actions.
 8. Nenhum dado nem credencial no repositório.
 
+## Ambiente
+- Windows; VS Code 1.140.0; Python 3.13.3 (provavelmente instalar 3.12 para o Databricks Connect); Git 2.55.0.
+- Repositório local: `C:\Users\xrodr\projetos\fundos-cvm-lakehouse`.
+- GitHub: `github.com/xrodrigofs/databricks` (público), autenticação pelo Git Credential Manager.
+- Fluxo de trabalho: GitHub Flow (branch `tipo/descricao` → pull request → squash and merge). Commits no padrão Conventional Commits.
+
 ## Onde paramos
-- Semana 1, sessão 1: projeto e fonte de dados definidos; documento de visão escrito.
-- Próximo passo: verificar ferramentas instaladas (VS Code, Python, Git), criar o repositório no GitHub e fazer o primeiro commit.
+- Semana 1, sessão 1 concluída: fonte de dados definida, documento de visão escrito, repositório publicado, primeiro pull request feito.
+- Próximo passo (Semana 2): preparar a Azure — budget e alertas de custo, resource group, ADLS Gen2, Access Connector — e estudar os tipos de compute do Databricks.
