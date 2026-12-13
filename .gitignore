@@ -1,0 +1,27 @@
+# Ambiente virtual e cache do Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Segredos e configurações locais — NUNCA versionar
+.env
+.env.*
+*.pem
+*.key
+.databrickscfg
+
+# Databricks (arquivos locais da CLI e dos Bundles)
+.databricks/
+
+# Dados — não versionamos dados no repositório
+data/
+*.zip
+*.csv
+*.parquet
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.idea/
