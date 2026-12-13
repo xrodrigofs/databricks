@@ -1,0 +1,13 @@
+# Padrão: arquivos de texto com fim de linha LF (compatível com o Databricks, que roda em Linux)
+* text=auto eol=lf
+
+# Scripts do Windows mantêm CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Arquivos binários: o Git não deve tentar converter
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary
