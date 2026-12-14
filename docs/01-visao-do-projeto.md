@@ -188,9 +188,13 @@ Recursos a praticar: `GRANT`, `REVOKE`, `DENY`, column masking, row filters, tag
 | 4 | Landing em Volume do Unity Catalog sobre ADLS Gen2 | Arquivos originais governados e auditáveis |
 | 5 | Auto Loader para arquivos recorrentes; COPY INTO para cargas pontuais | Praticar e comparar os dois métodos cobrados na prova |
 | 6 | AUTO CDC a partir de snapshots para o cadastro | O cadastro chega como "foto" completa diária; gera SCD2 automaticamente |
-| 7 | Jobs com job cluster no início, depois comparação com serverless | Aprender a configurar compute e medir custo e tempo; a prova recomenda serverless para jobs pequenos e frequentes |
+| 7 | **(revisada em 14/12/2026)** Serverless por padrão nos jobs do projeto; compute clássico (job cluster, all-purpose) apenas no workspace de laboratório, com comparação de custo e tempo | A prova recomenda serverless para jobs pequenos e frequentes; os tópicos de configuração de cluster e tuning do Spark exigem compute clássico |
 | 8 | Declarative Automation Bundles + GitHub Actions | Padrão de CI/CD cobrado na prova e usado no mercado |
 | 9 | Nenhum dado e nenhuma credencial no repositório | Boa prática de segurança e respeito à licença dos dados |
+| 10 | **Workspace Serverless** como ambiente principal + **workspace Classic temporário** (laboratório) nas semanas de compute e performance, apagado depois do uso | O workspace Classic com Secure Cluster Connectivity cria um NAT Gateway com custo fixo de cerca de R$ 195/mês, mesmo sem uso. O Serverless não tem custo fixo de rede. Os dois compartilham o mesmo metastore regional, então enxergam os mesmos dados |
+| 11 | Dados do projeto no **ADLS Gen2 próprio** (external location), e não no storage padrão do workspace Serverless | O compute clássico não acessa o storage padrão do Serverless; assim, o workspace de laboratório consegue ler os mesmos dados |
+| 12 | Usuário administrador dedicado (`adm-databricks`) no Microsoft Entra ID, com verificação em duas etapas, usado só para administração | Contas pessoais da Microsoft falham no login do Account Console; separar a conta administrativa da conta do dia a dia é boa prática de segurança |
+| 13 | Tags em todos os recursos Azure do projeto (`projeto`, `ambiente`, `responsavel`) | A assinatura é compartilhada; as tags permitem separar os custos por projeto e por pessoa no Cost Management |
 
 > Substitui o projeto anterior, "Mobilidade Rio", descartado em 13/12/2026 porque o cadastro GTFS não tinha atualização diária garantida.
 
