@@ -7,8 +7,9 @@ Registro cumulativo das sessões de estudo do projeto **Fundos CVM Lakehouse** e
 | Item | Situação |
 |---|---|
 | Semana atual | 1 de 12 |
-| Sessões concluídas | 2 |
+| Sessões concluídas | 3 |
 | Simulados | simulado01: 29/46 (63%) |
+| Questões das sessões | 9/10 (90%) |
 | Pontos fracos | Governança (50%), Transformações (57%), escolha de compute |
 
 ## Desempenho por domínio (simulados)
@@ -114,3 +115,54 @@ Acertos: 2/3 (67%). Revisar: arquitetura do Unity Catalog (metastore por região
 **Próxima atividade**
 - Decisão nº 10: rede do workspace (Secure Cluster Connectivity com NAT Gateway × sem NAT), segurança × custo
 - Criar o ambiente novo: resource group com budget próprio, ADLS Gen2, Access Connector, workspace Premium e ligação com o metastore
+
+---
+
+## Sessão 3 — 14/12/2026
+
+**Assuntos estudados**
+- Control plane × compute plane (clássico e serverless)
+- Rede do workspace Classic: Secure Cluster Connectivity, NAT Gateway e seu custo fixo
+- Workspaces Serverless × Classic (Serverless disponível para uso geral no Azure desde 2026)
+- Nível de conta × nível de workspace; account admin; Account Console
+- Microsoft Entra ID: diretório, Global Administrator, usuário administrativo dedicado, menor privilégio
+- Convenção de nomes do Microsoft Cloud Adoption Framework (CAF); tags para divisão de custos
+- ADLS Gen1 (aposentado em 2024) × ADLS Gen2 (Blob Storage + hierarchical namespace); endpoints Blob e DFS; `abfss://`
+- Autenticação no storage: shared key, SAS, Entra ID (RBAC); RBAC × ACLs; control plane × data plane
+- Camadas de acesso (Hot, Cool, Cold, Archive), lifecycle policies e redundância (LRS, ZRS, GRS, GZRS)
+- Storage para a prova: managed × external tables, `SET MANAGED`/`UNSET MANAGED`, volumes, `_delta_log`, time travel, `VACUUM`, clones, `COPY INTO` × Auto Loader, modos de schema evolution, file notification e file events, Liquid Clustering, predictive optimization, Delta Sharing × Lakehouse Federation
+
+**Decisões registradas**
+- Nº 7 revisada (serverless por padrão), nº 10 (Serverless + laboratório Classic), nº 11 (dados no ADLS próprio), nº 12 (usuário administrador dedicado) e nº 13 (tags)
+
+**O que foi feito**
+- Usuário `adm-databricks` criado no Entra ID (Global Administrator, MFA); acesso ao Account Console resolvido; usuário confirmado como account admin
+- Verificação no Account Console: metastore `metastore_azure_eastus` vazio, com atribuição automática de workspaces em East US; nenhum workspace
+- Metastore vazio de East US 2 apagado
+- Criados com tags (`projeto`, `ambiente`, `responsavel`): resource group `rg-fundoscvm-dev`; budget `budget-rg-fundoscvm-dev` (R$ 100/mês); storage ADLS Gen2 `stfundoscvmdevrf` (LRS, Hot, TLS 1.2, sem acesso público) com os containers `landing` e `lakehouse`; Access Connector `ac-fundoscvm-dev` (managed identity) com o papel Storage Blob Data Contributor no storage
+
+**Comandos utilizados**
+- Azure CLI: `az group create` · `az group show` · `az storage account check-name` · `az storage account create` · `az storage container create` · `az storage container list` · `az databricks access-connector create` · `az databricks access-connector show` · `az role assignment create` · `az role assignment list` · `az resource list`
+- Bash: variáveis e substituição de comando `$( … )`
+- Git: PR nº 3 (relatório da sessão 2) e PR nº 4 (decisões de arquitetura)
+
+**Testes e evidências**
+- `isHnsEnabled = True` e `minimumTlsVersion = TLS1_2` no storage
+- Containers `landing` e `lakehouse` listados
+- Papel Storage Blob Data Contributor atribuído ao service principal do Access Connector
+- Budget do resource group criado; tags confirmadas no resource group
+
+**Questões (estilo da prova)**
+| Bloco | Acertos |
+|---|---|
+| ADLS Gen2 (hierarchical namespace, autenticação, control × data plane) | 3/3 |
+| Storage para a prova (external `DROP`, `VACUUM` × time travel, `SET MANAGED`, Lakehouse Federation) | 4/4 |
+
+Destaque: Lakehouse Federation, erro do simulado01 (Q2), agora acertado.
+
+**Dificuldades**
+- Localizar "Roles and administrators" (dentro do grupo "Manage" no Entra ID)
+- Aviso da CLI sobre shared key ao listar containers: explicado pela diferença entre control plane e data plane
+
+**Próxima atividade**
+- Sessão 4: criar o workspace Serverless pelo Account Console e ligar o storage ao Unity Catalog (storage credential, external locations, catálogo `fundos_dev`, schemas e volume da landing)

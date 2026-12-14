@@ -43,12 +43,16 @@
 - Região usada: East US.
 - Budget: `budget-estudos-databricks`, R$ 200/mês, no nível de cobrança. Criar também um budget por resource group do projeto.
 - Unity Catalog: metastore `metastore_azure_eastus` (criado automaticamente, sem storage root) mantido e vazio. O workspace novo em East US será ligado a ele.
-- Account Console: acessar com o usuário `adm-databricks` em janela anônima. Há dois metastores vazios: `metastore_azure_eastus` (nosso) e `metastore_azure_eastus2` (origem a confirmar). Nenhum workspace existe.
+- Account Console: acessar com o usuário `adm-databricks` em janela anônima. Metastore único: `metastore_azure_eastus` (vazio, atribuição automática de workspaces em East US). O metastore de East US 2 foi apagado.
 - Diretório (Entra ID) com dois Global Administrators: o usuário e o amigo que divide a assinatura e os custos.
 - Atenção: o workspace com Secure Cluster Connectivity cria um NAT Gateway que custa cerca de R$ 190/mês mesmo sem uso.
 
 ## Onde paramos
 - Semana 1, sessão 1 concluída: fonte de dados definida, documento de visão escrito, repositório publicado, primeiro pull request feito.
 - Semana 2, sessão 2 concluída: budget criado, inventário feito, ambiente antigo apagado (Unity Catalog e Azure).
-- Semana 2, sessão 3 (em andamento): decisões de arquitetura tomadas (Serverless + laboratório Classic); acesso ao Account Console resolvido.
-- Próximo passo: criar a infraestrutura com tags — resource group + budget próprio, ADLS Gen2, Access Connector — e o workspace Serverless.
+- Semana 2, sessão 3 concluída: decisões de arquitetura tomadas (Serverless + laboratório Classic); acesso ao Account Console resolvido; infraestrutura de storage criada.
+- Infraestrutura atual (East US, com tags `projeto=fundos-cvm`, `ambiente=dev`, `responsavel=rodrigo`):
+  - Resource group `rg-fundoscvm-dev`, com budget `budget-rg-fundoscvm-dev` (R$ 100/mês)
+  - Storage ADLS Gen2 `stfundoscvmdevrf`, containers `landing` e `lakehouse`
+  - Access Connector `ac-fundoscvm-dev`, com Storage Blob Data Contributor no storage
+- Próximo passo (Sessão 4): criar o workspace Serverless pelo Account Console; no Unity Catalog, criar storage credential, external locations, catálogo `fundos_dev`, schemas e volume da landing.
