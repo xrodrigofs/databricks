@@ -24,9 +24,13 @@
 3. Landing em Volume do Unity Catalog sobre ADLS Gen2.
 4. Auto Loader para arquivos recorrentes; COPY INTO para cargas pontuais.
 5. AUTO CDC a partir de snapshots para o cadastro (SCD2).
-6. Job cluster no início, depois comparação com serverless.
+6. (Revisada) Serverless por padrão; compute clássico só no workspace de laboratório.
 7. Declarative Automation Bundles + GitHub Actions.
 8. Nenhum dado nem credencial no repositório.
+9. Workspace Serverless como ambiente principal + workspace Classic temporário (laboratório), apagado depois do uso.
+10. Dados do projeto no ADLS Gen2 próprio (external location), não no storage padrão do Serverless.
+11. Usuário `adm-databricks` (Entra ID, Global Administrator, MFA) só para administração; é account admin no Account Console.
+12. Tags em todos os recursos Azure: `projeto`, `ambiente`, `responsavel`.
 
 ## Ambiente
 - Windows; VS Code 1.140.0; Python 3.13.3 (provavelmente instalar 3.12 para o Databricks Connect); Git 2.55.0.
@@ -34,6 +38,17 @@
 - GitHub: `github.com/xrodrigofs/databricks` (público), autenticação pelo Git Credential Manager.
 - Fluxo de trabalho: GitHub Flow (branch `tipo/descricao` → pull request → squash and merge). Commits no padrão Conventional Commits.
 
+## Situação da Azure (após a limpeza de 13/12/2026)
+- Assinatura **compartilhada** com outra pessoa: não alterar `rg-meus-alertas` (de terceiro) nem `NetworkWatcherRG` (da Azure).
+- Região usada: East US.
+- Budget: `budget-estudos-databricks`, R$ 200/mês, no nível de cobrança. Criar também um budget por resource group do projeto.
+- Unity Catalog: metastore `metastore_azure_eastus` (criado automaticamente, sem storage root) mantido e vazio. O workspace novo em East US será ligado a ele.
+- Account Console: acessar com o usuário `adm-databricks` em janela anônima. Há dois metastores vazios: `metastore_azure_eastus` (nosso) e `metastore_azure_eastus2` (origem a confirmar). Nenhum workspace existe.
+- Diretório (Entra ID) com dois Global Administrators: o usuário e o amigo que divide a assinatura e os custos.
+- Atenção: o workspace com Secure Cluster Connectivity cria um NAT Gateway que custa cerca de R$ 190/mês mesmo sem uso.
+
 ## Onde paramos
 - Semana 1, sessão 1 concluída: fonte de dados definida, documento de visão escrito, repositório publicado, primeiro pull request feito.
-- Próximo passo (Semana 2): preparar a Azure — budget e alertas de custo, resource group, ADLS Gen2, Access Connector — e estudar os tipos de compute do Databricks.
+- Semana 2, sessão 2 concluída: budget criado, inventário feito, ambiente antigo apagado (Unity Catalog e Azure).
+- Semana 2, sessão 3 (em andamento): decisões de arquitetura tomadas (Serverless + laboratório Classic); acesso ao Account Console resolvido.
+- Próximo passo: criar a infraestrutura com tags — resource group + budget próprio, ADLS Gen2, Access Connector — e o workspace Serverless.
