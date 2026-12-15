@@ -7,9 +7,9 @@ Registro cumulativo das sessões de estudo do projeto **Fundos CVM Lakehouse** e
 | Item | Situação |
 |---|---|
 | Semana atual | 1 de 12 |
-| Sessões concluídas | 3 |
+| Sessões concluídas | 4 |
 | Simulados | simulado01: 29/46 (63%) |
-| Questões das sessões | 9/10 (90%) |
+| Questões das sessões | 11/12 (92%) |
 | Pontos fracos | Governança (50%), Transformações (57%), escolha de compute |
 
 ## Desempenho por domínio (simulados)
@@ -166,3 +166,59 @@ Destaque: Lakehouse Federation, erro do simulado01 (Q2), agora acertado.
 
 **Próxima atividade**
 - Sessão 4: criar o workspace Serverless pelo Account Console e ligar o storage ao Unity Catalog (storage credential, external locations, catálogo `fundos_dev`, schemas e volume da landing)
+
+---
+
+## Sessão 4 — 14 e 15/12/2026
+
+**Assuntos estudados**
+- Workspace Serverless × Classic ("Hybrid" no portal da Azure); tipo de workspace × tipo de compute
+- Opções de criação do workspace: acesso público × privado, chaves gerenciadas pelo cliente (CMK), Enhanced Security and Compliance add-on
+- Portal da Azure × Account Console
+- SQL warehouses: tipos (Serverless, Pro, Classic), tamanho, scaling e auto stop
+- Workspace catalog e default storage
+- Storage credential × service credential
+- External locations e Test connection; file events (permissões necessárias e decisão de desligar por enquanto)
+- `MANAGED LOCATION` do catálogo; Storage Root × Storage Location (`__unitystorage`, organização por IDs)
+- Volume external × managed; predictive optimization herdada do metastore
+- Managed × external tables: por que a recomendação mudou com o Unity Catalog
+- Papel de cada container: `landing` (arquivos brutos, via volume) × `lakehouse` (tabelas Delta)
+
+**O que foi feito**
+- Workspace `dbw-fundoscvm-dev` criado: Serverless, Premium, East US, com tags; sem resource group gerenciado (sem NAT Gateway)
+- Workspace ligado automaticamente ao `metastore_azure_eastus` (confirmado no Account Console e com `current_metastore()`)
+- SQL warehouse `wh-fundoscvm-dev` (Serverless, 2X-Small, scaling 1–1)
+- Storage credential `cred_fundoscvm_dev` (managed identity do `ac-fundoscvm-dev`)
+- External locations `extloc_fundoscvm_dev_landing` e `extloc_fundoscvm_dev_lakehouse`, com Test connection 100% verde (file events desligados)
+- Catálogo `fundos_dev` com managed location no container `lakehouse`; schemas `landing`, `bronze`, `silver` e `gold`; volume external `fundos_dev.landing.raw`
+- Tabela de teste criada e apagada, comprovando que a tabela managed é gravada no nosso storage
+- Scripts de infraestrutura versionados em `infra/` (Azure CLI e SQL do Unity Catalog)
+
+**Comandos utilizados**
+- SQL: `current_metastore()` · `current_user()` · `SHOW CATALOGS` · `CREATE EXTERNAL LOCATION` · `SHOW EXTERNAL LOCATIONS` · `CREATE CATALOG ... MANAGED LOCATION` · `USE CATALOG` · `CREATE SCHEMA` · `CREATE EXTERNAL VOLUME` · `DESCRIBE CATALOG EXTENDED` · `SHOW SCHEMAS` · `SHOW VOLUMES` · `LIST` · `CREATE TABLE AS SELECT` · `DESCRIBE DETAIL` · `DROP TABLE`
+- Azure CLI: `az databricks access-connector show --query id`
+
+**Testes e evidências**
+- Account Console: workspace `Running`, metastore `metastore_azure_eastus`
+- `az group list`: nenhum resource group gerenciado novo
+- Test connection: Read, List, Write, Delete, Path Exists e Hierarchical Namespace com sucesso nas duas external locations
+- `DESCRIBE CATALOG EXTENDED`: Storage Root `abfss://lakehouse@stfundoscvmdevrf.../fundos_dev`; predictive optimization habilitada (herdada)
+- `DESCRIBE DETAIL` da tabela de teste: location no container `lakehouse`
+
+**Questões (estilo da prova)**
+| Questão | Resultado |
+|---|---|
+| Tipo de tabela para dados usados só pelo Databricks, com otimização automática e `UNDROP` | ✅ Managed |
+| Compute para testar `spark.sql.shuffle.partitions` e `spark.executor.memory` | ✅ Compute clássico |
+
+**Dificuldades**
+- Confusão entre portal da Azure e Account Console
+- SQL Editor sem warehouse disponível no workspace novo (resolvido criando o `wh-fundoscvm-dev`)
+- Falha em "File Events Read" no Test connection: faltavam papéis Azure para criar fila e assinatura de eventos; file events desligados até a semana de ingestão
+- Inversão inicial do papel dos containers `landing` e `lakehouse` (corrigida)
+
+**Pendências**
+- Semana 4: ativar file events nas external locations, com os papéis Storage Account Contributor, EventGrid EventSubscription Contributor e Storage Queue Data Contributor para o Access Connector
+
+**Próxima atividade**
+- Sessão 5: primeiro contato com os dados da CVM pelo Databricks — testar o download a partir de um notebook serverless, ler os dicionários de dados e confirmar arquivos e colunas
