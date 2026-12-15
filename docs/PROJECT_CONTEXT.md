@@ -50,9 +50,11 @@
 ## Onde paramos
 - Semana 1, sessão 1 concluída: fonte de dados definida, documento de visão escrito, repositório publicado, primeiro pull request feito.
 - Semana 2, sessão 2 concluída: budget criado, inventário feito, ambiente antigo apagado (Unity Catalog e Azure).
-- Semana 2, sessão 3 concluída: decisões de arquitetura tomadas (Serverless + laboratório Classic); acesso ao Account Console resolvido; infraestrutura de storage criada.
+- Semana 2, sessão 4 concluída: workspace Serverless criado e Unity Catalog configurado. Scripts de recriação em `infra/`.
 - Infraestrutura atual (East US, com tags `projeto=fundos-cvm`, `ambiente=dev`, `responsavel=rodrigo`):
-  - Resource group `rg-fundoscvm-dev`, com budget `budget-rg-fundoscvm-dev` (R$ 100/mês)
-  - Storage ADLS Gen2 `stfundoscvmdevrf`, containers `landing` e `lakehouse`
-  - Access Connector `ac-fundoscvm-dev`, com Storage Blob Data Contributor no storage
-- Próximo passo (Sessão 4): criar o workspace Serverless pelo Account Console; no Unity Catalog, criar storage credential, external locations, catálogo `fundos_dev`, schemas e volume da landing.
+  - Azure: resource group `rg-fundoscvm-dev` (budget `budget-rg-fundoscvm-dev`, R$ 100/mês); storage ADLS Gen2 `stfundoscvmdevrf` com containers `landing` e `lakehouse`; Access Connector `ac-fundoscvm-dev` (Storage Blob Data Contributor no storage); workspace Serverless `dbw-fundoscvm-dev` (Premium, sem NAT Gateway)
+  - Databricks: SQL warehouse `wh-fundoscvm-dev` (Serverless, 2X-Small); workspace catalog `dbw_fundoscvm_dev` (default storage, só para rascunhos)
+  - Unity Catalog: storage credential `cred_fundoscvm_dev`; external locations `extloc_fundoscvm_dev_landing` e `extloc_fundoscvm_dev_lakehouse` (file events desligados); catálogo `fundos_dev` (managed location `abfss://lakehouse@stfundoscvmdevrf.dfs.core.windows.net/fundos_dev`); schemas `landing`, `bronze`, `silver`, `gold`; volume external `fundos_dev.landing.raw` (`/Volumes/fundos_dev/landing/raw/`)
+- Uso das contas: `@hotmail.com` para o dia a dia no workspace (workspace admin); `adm-databricks` só para o Account Console.
+- Pendência: ativar file events na semana 4 (papéis Azure adicionais para o Access Connector).
+- Próximo passo (Sessão 5): primeiro contato com os dados da CVM pelo Databricks — testar o download num notebook serverless, ler os dicionários de dados e confirmar arquivos e colunas.
