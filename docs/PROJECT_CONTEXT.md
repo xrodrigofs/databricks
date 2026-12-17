@@ -31,6 +31,8 @@
 10. Dados do projeto no ADLS Gen2 próprio (external location), não no storage padrão do Serverless.
 11. Usuário `adm-databricks` (Entra ID, Global Administrator, MFA) só para administração; é account admin no Account Console.
 12. Tags em todos os recursos Azure: `projeto`, `ambiente`, `responsavel`.
+13. Landing em duas etapas: ZIP original guardado + CSVs extraídos (o Spark não lê `.zip`).
+14. Silver: CNPJ padronizado (só dígitos, 14 posições, `STRING`); chave do informe diário com `<=>` (`ID_SUBCLASSE` nulo em 96%).
 
 ## Ambiente
 - Windows; VS Code 1.140.0; Python 3.13.3 (provavelmente instalar 3.12 para o Databricks Connect); Git 2.55.0.
@@ -56,5 +58,8 @@
   - Databricks: SQL warehouse `wh-fundoscvm-dev` (Serverless, 2X-Small); workspace catalog `dbw_fundoscvm_dev` (default storage, só para rascunhos)
   - Unity Catalog: storage credential `cred_fundoscvm_dev`; external locations `extloc_fundoscvm_dev_landing` e `extloc_fundoscvm_dev_lakehouse` (file events desligados); catálogo `fundos_dev` (managed location `abfss://lakehouse@stfundoscvmdevrf.dfs.core.windows.net/fundos_dev`); schemas `landing`, `bronze`, `silver`, `gold`; volume external `fundos_dev.landing.raw` (`/Volumes/fundos_dev/landing/raw/`)
 - Uso das contas: `@hotmail.com` para o dia a dia no workspace (workspace admin); `adm-databricks` só para o Account Console.
-- Pendência: ativar file events na semana 4 (papéis Azure adicionais para o Access Connector).
-- Próximo passo (Sessão 5): primeiro contato com os dados da CVM pelo Databricks — testar o download num notebook serverless, ler os dicionários de dados e confirmar arquivos e colunas.
+- Semana 3, sessão 5 concluída: GitHub ligado ao workspace (Git folder `databricks`, aplicativo com acesso só a este repositório); notebook de exploração na branch `feat/exploracao-cvm`; descobertas em `docs/02-exploracao-fontes-cvm.md`.
+- Git no workspace: Web Terminal com Git CLI; identidade configurada no repositório com o e-mail `noreply` do GitHub.
+- Amostra de exploração em `/Volumes/fundos_dev/landing/raw/_exploracao/cvm/` (dicionários, cadastro e informe diário de nov/2026).
+- Pendências: ativar file events na semana 4; investigar 246 CNPJs de classes sem correspondência no cadastro; verificar e-mail dos commits antigos da `main`; ajustar `eol=crlf` no `.gitattributes`.
+- Próximo passo (Sessão 6): investigar os 246 CNPJs (`left_anti`); explorar CDA, companhias abertas e FCA; começar o desenho da Bronze.
