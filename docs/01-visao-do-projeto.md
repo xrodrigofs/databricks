@@ -195,6 +195,8 @@ Recursos a praticar: `GRANT`, `REVOKE`, `DENY`, column masking, row filters, tag
 | 11 | Dados do projeto no **ADLS Gen2 próprio** (external location), e não no storage padrão do workspace Serverless | O compute clássico não acessa o storage padrão do Serverless; assim, o workspace de laboratório consegue ler os mesmos dados |
 | 12 | Usuário administrador dedicado (`adm-databricks`) no Microsoft Entra ID, com verificação em duas etapas, usado só para administração | Contas pessoais da Microsoft falham no login do Account Console; separar a conta administrativa da conta do dia a dia é boa prática de segurança |
 | 13 | Tags em todos os recursos Azure do projeto (`projeto`, `ambiente`, `responsavel`) | A assinatura é compartilhada; as tags permitem separar os custos por projeto e por pessoa no Cost Management |
+| 14 | Coleta em duas etapas na landing: guardar o ZIP original e extrair os CSVs (em blocos, com validação contra *zip slip*) | O Spark não lê pacotes `.zip`; o original fica como prova do que foi recebido. Ver `docs/02-exploracao-fontes-cvm.md` |
+| 15 | Na Silver, padronizar todo CNPJ (só dígitos, 14 posições, `STRING`) antes de joins; chave do informe diário com igualdade segura para nulos (`<=>`) | O informe usa CNPJ com pontuação e o cadastro sem; o join sem padronizar encontrou 0 de 25.520. `ID_SUBCLASSE` é nulo em 96% das linhas |
 
 > Substitui o projeto anterior, "Mobilidade Rio", descartado em 13/12/2026 porque o cadastro GTFS não tinha atualização diária garantida.
 

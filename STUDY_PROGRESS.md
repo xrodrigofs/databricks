@@ -7,7 +7,7 @@ Registro cumulativo das sessões de estudo do projeto **Fundos CVM Lakehouse** e
 | Item | Situação |
 |---|---|
 | Semana atual | 1 de 12 |
-| Sessões concluídas | 4 |
+| Sessões concluídas | 5 |
 | Simulados | simulado01: 29/46 (63%) |
 | Questões das sessões | 11/12 (92%) |
 | Pontos fracos | Governança (50%), Transformações (57%), escolha de compute |
@@ -222,3 +222,47 @@ Destaque: Lakehouse Federation, erro do simulado01 (Q2), agora acertado.
 
 **Próxima atividade**
 - Sessão 5: primeiro contato com os dados da CVM pelo Databricks — testar o download a partir de um notebook serverless, ler os dicionários de dados e confirmar arquivos e colunas
+
+---
+
+## Sessão 5 — 15 a 17/12/2026
+
+**Assuntos estudados**
+- Git folders (antigo Repos): integração com o GitHub por OAuth (aplicativo Databricks com acesso a um único repositório), criação de branch pela interface, Web Terminal com Git CLI
+- Commit e push pelo Databricks; saídas de células não versionadas
+- Proteção de e-mail privado do GitHub (erro GH007); `git config` por repositório; `git commit --amend --reset-author`; `git push --force-with-lease` (só em branch de feature, antes do PR)
+- Notebooks: células, `%md`, `%sql`, `display()`, `_sqldf`, compute serverless
+- API REST do portal da CVM (CKAN), JSON aninhado e ingestão guiada por metadados
+- Python: `requests` com `timeout` e `raise_for_status`, download em blocos (`stream=True`), `os.makedirs(exist_ok=True)`, list comprehension, pandas (`groupby`, filtros)
+- Volumes como caminho de arquivos (`/Volumes/...`); `dbutils.fs.rm`
+- Encoding (UTF-8 × latin-1); dicionários de dados; expressões regulares
+- ZIP: leitura em memória × extração em disco; o Spark não lê `.zip`; extração em blocos; proteção contra *zip slip*
+- Spark: `spark.read` de CSV (`header`, `sep`, `encoding`), `printSchema`, `count`, `F.length`, `groupBy().count()`, `isNull`, `regexp_replace`, `lpad`, joins `left_semi`
+- Tipos do dicionário para o Spark (`DECIMAL` para dinheiro; CNPJ sempre `STRING`)
+- *Fail fast* e conferência de resultados
+
+**O que foi feito**
+- GitHub ligado ao Databricks; Git folder `databricks` criado no workspace
+- Notebook `notebooks/00_exploracao/01_explorar_fontes_cvm` na branch `feat/exploracao-cvm`
+- 42 arquivos descobertos pela API em 5 conjuntos; 7 dicionários baixados e convertidos em tabela (75 campos)
+- Amostra baixada: cadastro de fundos/classes/subclasses e informe diário de novembro de 2026 (486.777 linhas)
+- Descobertas registradas em `docs/02-exploracao-fontes-cvm.md`; decisões nº 14 (extração de ZIP na landing) e nº 15 (padronização de CNPJ e chave segura para nulos)
+
+**Testes e evidências**
+- CNPJ do informe com 18 caracteres em 100% das linhas
+- Join informe × cadastro de classes: 0 encontrados sem padronizar; 25.274 de 25.520 com padronização
+- `ID_SUBCLASSE` nulo em 96% das linhas; `TP_FUNDO_CLASSE` com três valores (`CLASSES - FIF`, `CLASSE FIF/FAPI`, `FI`)
+- Commit `8172c91` com autor `noreply` no GitHub
+
+**Dificuldades**
+- "Invalid authorization state" ao ligar o GitHub (resolvido repetindo o processo) e erro 500 do GitHub na instalação do aplicativo (resolvido com F5)
+- Push recusado (GH007) por e-mail privado; erro de digitação em `user.mail`; commit enviado com o e-mail errado e corrigido com `--amend` e `--force-with-lease`
+- Dois bugs silenciosos: regex com `\s*` capturando a linha seguinte; busca de arquivo por trecho escolhendo o dicionário em vez do dado
+
+**Pendências**
+- Investigar os 246 CNPJs de classes sem correspondência no cadastro (`left_anti`)
+- Verificar se os primeiros commits da `main`, feitos pelo VS Code, têm e-mail pessoal
+- Ajustar as linhas `eol=crlf` do `.gitattributes` (aviso do Git folder)
+
+**Próxima atividade**
+- Sessão 6: investigar os 246 CNPJs sem correspondência; explorar carteiras (CDA), companhias abertas e FCA; começar o desenho da Bronze
