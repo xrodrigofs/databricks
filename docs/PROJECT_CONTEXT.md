@@ -33,6 +33,7 @@
 12. Tags em todos os recursos Azure: `projeto`, `ambiente`, `responsavel`.
 13. Landing em duas etapas: ZIP original guardado + CSVs extraídos (o Spark não lê `.zip`).
 14. Silver: CNPJ padronizado (só dígitos, 14 posições, `STRING`); chave do informe diário com `<=>` (`ID_SUBCLASSE` nulo em 96%).
+15. Ligação do informe diário: CNPJ da classe; sem par, CNPJ do fundo; registrar o nível da ligação.
 
 ## Ambiente
 - Windows; VS Code 1.140.0; Python 3.13.3 (provavelmente instalar 3.12 para o Databricks Connect); Git 2.55.0.
@@ -61,5 +62,6 @@
 - Semana 3, sessão 5 concluída: GitHub ligado ao workspace (Git folder `databricks`, aplicativo com acesso só a este repositório); notebook de exploração na branch `feat/exploracao-cvm`; descobertas em `docs/02-exploracao-fontes-cvm.md`.
 - Git no workspace: Web Terminal com Git CLI; identidade configurada no repositório com o e-mail `noreply` do GitHub.
 - Amostra de exploração em `/Volumes/fundos_dev/landing/raw/_exploracao/cvm/` (dicionários, cadastro e informe diário de nov/2026).
-- Pendências: ativar file events na semana 4; investigar 246 CNPJs de classes sem correspondência no cadastro; verificar e-mail dos commits antigos da `main`; ajustar `eol=crlf` no `.gitattributes`.
-- Próximo passo (Sessão 6): investigar os 246 CNPJs (`left_anti`); explorar CDA, companhias abertas e FCA; começar o desenho da Bronze.
+- Semana 3, sessão 6 concluída: exploração encerrada (CNPJs órfãos explicados; regra de ligação definida). **Nenhum dado entrou ainda no pipeline oficial**: tudo está em `_exploracao`.
+- Pendências: ativar file events na semana 4; verificar e-mail dos commits antigos da `main`; ajustar `eol=crlf` no `.gitattributes`; explorar CDA, companhias e FCA quando entrarem no pipeline.
+- Próximo passo (Sessão 7): começar o pipeline — estrutura de código de produção, coleta da CVM para a landing (pastas por fonte e data, tabela de controle) e preparação da Bronze.

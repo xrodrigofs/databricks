@@ -78,13 +78,26 @@ Teste de join entre o informe (classes) e o cadastro de classes:
 
 **Regra para a Silver:** padronizar todo CNPJ (só dígitos, 14 posições, sempre `STRING`) antes de qualquer join.
 
-### 5.2 `TP_FUNDO_CLASSE` define com qual cadastro o informe se liga
+### 5.2 `TP_FUNDO_CLASSE` e a regra de ligação com o cadastro
 
 | Valor | Linhas (nov/2026) | Liga com |
 |---|---|---|
-| `CLASSES - FIF` | 486.432 | Cadastro de classes |
-| `CLASSE FIF/FAPI` | 247 | A investigar (ver pendências) |
-| `FI` | 98 | Cadastro de fundos (fundos não adaptados à RCVM 175) |
+| `CLASSES - FIF` | 486.432 | Cadastro de classes (`CNPJ_Classe`); quando não há par, cadastro de fundos (`CNPJ_Fundo`) |
+| `CLASSE FIF/FAPI` | 247 | Cadastro de classes |
+| `FI` | 98 (6 fundos) | Cadastro de fundos (fundos não adaptados à RCVM 175) |
+
+Investigação dos CNPJs de classes sem par no cadastro de classes (com `left_anti`), em 19/12/2026:
+
+| Teste | Resultado |
+|---|---|
+| Órfãos no cadastro de classes | 273, todos `CLASSES - FIF` (nenhum FAPI) |
+| Órfãos encontrados no cadastro de fundos | 273 de 273 |
+| Classes desses fundos no cadastro de classes (join por `ID_Registro_Fundo`) | Nenhuma |
+| CNPJs `FI` encontrados no cadastro de fundos | 6 de 6 |
+
+**Conclusão:** 100% dos CNPJs do informe têm correspondência, no cadastro de classes ou no de fundos. **Regra para a Silver:** ligar pelo CNPJ da classe; sem par, ligar pelo CNPJ do fundo; registrar o nível da ligação (`classe` ou `fundo`). A ausência de classes desses fundos no cadastro de classes (join por `ID_Registro_Fundo`) deve ser reconfirmada na Silver, verificando também o formato das chaves internas.
+
+**Reprodutibilidade:** em 17/12 eram 246 órfãos; em 19/12, 273, com o mesmo código. O cadastro (atualizado de terça a sábado) e o informe do mês anterior (com reapresentações) mudaram entre as execuções. Isso reforça a necessidade de a Bronze guardar cada carga com a data de ingestão.
 
 ### 5.3 `ID_SUBCLASSE` é quase sempre nulo
 
@@ -126,6 +139,6 @@ Em ambos os casos, o problema só foi percebido porque a saída foi conferida.
 
 ## 7. Pendências
 
-- Investigar os **246 CNPJs de classes sem correspondência** no cadastro (hipótese: classes `FIF/FAPI` em outro cadastro), usando `left_anti`.
-- Testar a ligação dos registros `FI` com o cadastro de fundos.
-- Explorar as composições de carteira (CDA), o cadastro de companhias abertas e o FCA.
+- ~~Investigar os CNPJs de classes sem correspondência no cadastro~~ (concluído em 19/12/2026; ver 5.2).
+- ~~Testar a ligação dos registros `FI` com o cadastro de fundos~~ (concluído: 6 de 6).
+- Explorar as composições de carteira (CDA), o cadastro de companhias abertas e o FCA quando essas fontes entrarem no pipeline (fases seguintes do projeto).

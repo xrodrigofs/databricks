@@ -7,9 +7,9 @@ Registro cumulativo das sessões de estudo do projeto **Fundos CVM Lakehouse** e
 | Item | Situação |
 |---|---|
 | Semana atual | 1 de 12 |
-| Sessões concluídas | 5 |
+| Sessões concluídas | 6 |
 | Simulados | simulado01: 29/46 (63%) |
-| Questões das sessões | 11/12 (92%) |
+| Questões das sessões | 14/15 (93%) |
 | Pontos fracos | Governança (50%), Transformações (57%), escolha de compute |
 
 ## Desempenho por domínio (simulados)
@@ -266,3 +266,39 @@ Destaque: Lakehouse Federation, erro do simulado01 (Q2), agora acertado.
 
 **Próxima atividade**
 - Sessão 6: investigar os 246 CNPJs sem correspondência; explorar carteiras (CDA), companhias abertas e FCA; começar o desenho da Bronze
+
+---
+
+## Sessão 6 — 17 a 19/12/2026
+
+**Assuntos estudados (pausa de dúvidas)**
+- Bronze com colunas em texto × staging tradicional com `varchar`; Bronze histórica (*append-only*) × staging recarregada
+- Carga incremental e idempotente × recomeçar do zero (*full refresh*)
+- PySpark e SQL no mesmo motor; pandas e Python puro rodam só no *driver*
+- `cloudFiles.inferColumnTypes`, `cloudFiles.schemaHints`, `_rescued_data`, `try_cast`
+- SCD Types 0, 1, 2 e 3; consultas *point-in-time*; `AUTO CDC ... STORED AS SCD TYPE 2` e `SEQUENCE BY`; time travel não é SCD2
+- Reprocessamento: correções da origem (deduplicação com `ROW_NUMBER` + `MERGE`), bug no próprio código (`REPLACE WHERE`, `RESTORE`), origem que não corrige (tabela de ajustes)
+- Retenção: data skipping, `DELETE` × `VACUUM`, `skipChangeCommits`, retenção em camadas, LGPD e exigências legais
+
+**Assuntos estudados (prática)**
+- Joins `left_semi` × `left_anti`; investigação orientada por hipóteses
+- Reprodutibilidade: o mesmo código com resultados diferentes porque os dados mudaram
+
+**O que foi feito**
+- Branch `feat/exploracao-cvm-parte2`; notebook reexecutado (variáveis perdidas após o fim da sessão do serverless)
+- Investigação dos CNPJs sem correspondência: 273 órfãos (eram 246 dois dias antes), todos `CLASSES - FIF` e todos encontrados no cadastro de fundos; FAPI descartado como causa
+- Registros `FI`: 6 fundos, 6 encontrados no cadastro de fundos
+- Exploração encerrada; decisão nº 16 (regra de ligação do informe diário) registrada
+
+**Questões (estilo da prova)**
+| Questão | Resultado |
+|---|---|
+| Inferência de tipos no Auto Loader (`cloudFiles.inferColumnTypes`) | ✅ |
+| SCD Type 2 para histórico de endereços | ✅ |
+| `DELETE` não libera espaço até o `VACUUM` | ✅ |
+
+**Dificuldades**
+- Entender a diferença entre a fase de exploração e o início do pipeline (esclarecido)
+
+**Próxima atividade**
+- Sessão 7: começar o pipeline de verdade — estrutura de código de produção, coleta da CVM para a landing (estrutura de pastas por fonte e data, tabela de controle de arquivos coletados) e preparação da Bronze
