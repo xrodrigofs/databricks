@@ -1,0 +1,1 @@
+"""Pacote do projeto Fundos CVM Lakehouse: coleta e processamento de dados da CVM."""
