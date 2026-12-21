@@ -1,0 +1,9 @@
+[project]
+name = "fundos-cvm-lakehouse"
+version = "0.1.0"
+description = "Plataforma de dados de fundos de investimento da CVM no Azure Databricks"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
