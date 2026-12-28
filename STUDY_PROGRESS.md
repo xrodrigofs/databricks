@@ -302,3 +302,82 @@ Destaque: Lakehouse Federation, erro do simulado01 (Q2), agora acertado.
 
 **Próxima atividade**
 - Sessão 7: começar o pipeline de verdade — estrutura de código de produção, coleta da CVM para a landing (estrutura de pastas por fonte e data, tabela de controle de arquivos coletados) e preparação da Bronze
+
+---
+
+## Sessão 7 — 21 a 28/12/2026
+
+**Assuntos estudados**
+- Código de produção em Python: *src layout*, `pyproject.toml`, `requirements-dev.txt`, separação entre lógica pura e I/O, `logging`, gravação atômica (`.tmp` + `os.replace`), SHA-256
+- Bibliotecas: `requests`, `zipfile`, `shutil`, `re` (regex × `LIKE`), `os`, `hashlib`, `logging`
+- pytest: descoberta de testes, `assert`, Arrange-Act-Assert, fixture `tmp_path`, `@pytest.mark.parametrize`, `pytest.raises`, teste quebrado de propósito para provar que o teste protege
+- Tabela de controle e idempotência da coleta (`url` + `atualizado_em`)
+- Unity Catalog: tabela **managed** × external (quem decide é o `LOCATION`), `COMMENT` em tabela e colunas, `NOT NULL`, `information_schema.tables`, `DESCRIBE DETAIL`
+- Delta: `VACUUM` × `DROP` + `UNDROP` (janela de 7 dias em cada caso tem significado diferente)
+- Escolha de compute: SQL warehouse (só SQL) × serverless de notebooks/jobs (Python, SQL, PySpark) × clusters clássicos
+- Databricks: notebook em Git folder importando módulos do `src/` via `sys.path`; formato `.ipynb`; outputs não versionados
+- Git: `git fetch` antes do `status`; `git log --stat` para conferir o tamanho dos commits; `git ls-files --eol`; `git status` × `git diff` (a "ficha" do índice desatualizada); quebras de linha CRLF × LF
+
+**Arquivos criados ou modificados**
+- `pyproject.toml`, `requirements-dev.txt`
+- `src/fundos_cvm/__init__.py`, `config.py`, `cvm_api.py`, `arquivos.py`
+- `tests/test_cvm_api.py`, `tests/test_arquivos.py`
+- `.gitattributes` (removidas as regras `eol=crlf`)
+- `infra/unity_catalog/02_controle_coleta.sql`
+- `notebooks/01_coleta/01_coletar_cvm.ipynb` (células 1 a 3)
+- `STUDY_PROGRESS.md`, `docs/PROJECT_CONTEXT.md`
+
+**Commits na branch `feat/coleta-cvm`**
+| Commit | Mensagem |
+|---|---|
+| `5347ed8` | chore: remove regras eol=crlf do .gitattributes |
+| `575b501` | feat: módulos de coleta da CVM com testes automatizados |
+| `f359de5` | chore: ambiente de desenvolvimento e configuração do pytest |
+| `29d1d16` | feat: tabela de controle da coleta no Unity Catalog (arquivo vazio, por engano) |
+| `ea35753` | fix: conteúdo do script da tabela de controle |
+| `5701a53` | feat: notebook de coleta com import dos módulos do src (feito pelo Web Terminal) |
+
+**Comandos Git executados**
+- VS Code: `switch -c`, `status`, `add`, `commit`, `push`, `pull`, `fetch`, `log --oneline --stat`, `diff --stat`, `ls-files --eol`
+- Web Terminal do Databricks: `cd`, `status`, `log -1 --format`, `config user.email`, `add`, `commit`, `push` (mais `grep -c` para checar privacidade)
+
+**Testes e evidências**
+- pytest no computador local: **15 passed**, com `configfile: pyproject.toml`
+- Teste quebrado de propósito (`mes == -1`): falhou com `'202600'`; revertido para 15 passed
+- Seleção real na API da CVM: 3 arquivos (cadastro + 2 meses de informe diário)
+- `CREATE TABLE IF NOT EXISTS` reexecutado a partir do arquivo do Git: `OK`, sem erro
+- `information_schema.tables`: `controle_coleta` **MANAGED**, com comentário; `COUNT(*) = 0`
+- Notebook no Databricks: `src/` encontrado (`['fundos_cvm']`) e as funções testadas rodando (`['202612', '202611']`, `registro_fundo`)
+- Commit `5701a53` com autor `noreply`; `git pull` no VS Code por fast-forward (três cópias iguais)
+
+**Questões (checkpoints)**
+| Questão | Resultado |
+|---|---|
+| Por que pular por `url` + `atualizado_em` e não por nome | Parcial (faltou: o mesmo arquivo é republicado com conteúdo novo) |
+| Tipo esperado da tabela (MANAGED) | ✅ |
+| `DROP TABLE` em managed × external | Parcial (confundiu `VACUUM` com `UNDROP`) |
+| Por que o notebook não roda no SQL warehouse | ❌ (confundiu "serverless" com tipo de compute) |
+| O que acontece sem o `sys.path.insert` | ✅ |
+
+Resultado: 2 corretas, 2 parciais, 1 incorreta (60% contando parciais como meio ponto).
+
+**Dificuldades**
+- `pyproject.toml` não tinha sido criado na raiz; os testes só passavam por causa de `$env:PYTHONPATH` (corrigido)
+- Commit de arquivo vazio: o conteúdo foi colado mas não salvo antes do `git add` (lição: conferir `N insertions` no resumo do commit)
+- `launch.json` criado por engano ao procurar as configurações (apagado; era *untracked*)
+- `git status` mostrando `modified` com `git diff` vazio após converter CRLF → LF (resolvido com `git add`)
+- GH007 de novo pelo botão **Commit & Push**: com o GitHub App, o Databricks usa o e-mail da conta, não o `git config` do repositório. Commit refeito pelo Web Terminal
+- Web Terminal abre na pasta do usuário, não no repositório (`cd databricks`)
+
+**Lições de Git (complemento da Sessão 6)**
+- Nunca reutilizar uma branch depois do *squash merge*: o PR nº 8 entrou em conflito; resolvido com nova branch a partir da `main` e `git restore --source`
+- Um `git switch` que falha deixa você na branch atual: o commit `1d3da43` foi direto para a `main`. Ler sempre a saída dos comandos
+- O Web Terminal pode rodar fora do repositório ou sem permissão no `/Workspace`: conferir com `pwd` antes de qualquer comando Git
+
+**Pontos de revisão para a prova**
+- Escolha de compute pela linguagem e pelo uso (SQL warehouse × serverless × clusters)
+- `VACUUM` × `DROP`/`UNDROP`
+- Managed × external: o `LOCATION` decide
+
+**Próxima atividade**
+- Sessão 8: (1) trocar a credencial Git do Databricks por um *fine-grained PAT* com o e-mail `noreply` e testar um commit pelo botão; (2) parte 7.4.3, o notebook de coleta de verdade (consultar a tabela de controle, baixar, extrair e registrar); (3) parte 7.5, executar, validar a landing e abrir o PR

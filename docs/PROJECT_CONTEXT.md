@@ -34,6 +34,10 @@
 13. Landing em duas etapas: ZIP original guardado + CSVs extraídos (o Spark não lê `.zip`).
 14. Silver: CNPJ padronizado (só dígitos, 14 posições, `STRING`); chave do informe diário com `<=>` (`ID_SUBCLASSE` nulo em 96%).
 15. Ligação do informe diário: CNPJ da classe; sem par, CNPJ do fundo; registrar o nível da ligação.
+16. A lógica fica em `src/fundos_cvm` (com testes pytest); os notebooks só orquestram e importam o `src/` via `sys.path`. Empacotar como wheel na semana de Bundles.
+17. Onde editar: `src/`, `tests/`, `infra/`, `docs/` no VS Code; `notebooks/` no Databricks. Ao trocar de ferramenta: commit + push numa, pull na outra.
+18. Notebooks no formato `.ipynb` (padrão atual do Databricks); outputs não são versionados.
+19. Commits de notebooks pelo Web Terminal até a credencial Git virar PAT com e-mail `noreply` (o botão Commit & Push com GitHub App usa o e-mail pessoal e o GitHub recusa com GH007).
 
 ## Ambiente
 - Windows; VS Code 1.140.0; Python 3.13.3 (provavelmente instalar 3.12 para o Databricks Connect); Git 2.55.0.
@@ -63,5 +67,6 @@
 - Git no workspace: Web Terminal com Git CLI; identidade configurada no repositório com o e-mail `noreply` do GitHub.
 - Amostra de exploração em `/Volumes/fundos_dev/landing/raw/_exploracao/cvm/` (dicionários, cadastro e informe diário de nov/2026).
 - Semana 3, sessão 6 concluída: exploração encerrada (CNPJs órfãos explicados; regra de ligação definida). **Nenhum dado entrou ainda no pipeline oficial**: tudo está em `_exploracao`.
-- Pendências: ativar file events na semana 4; verificar e-mail dos commits antigos da `main`; ajustar `eol=crlf` no `.gitattributes`; explorar CDA, companhias e FCA quando entrarem no pipeline.
-- Próximo passo (Sessão 7): começar o pipeline — estrutura de código de produção, coleta da CVM para a landing (pastas por fonte e data, tabela de controle) e preparação da Bronze.
+- Semana 4, sessão 7 concluída (21 a 28/12): módulos de coleta com 15 testes; tabela `fundos_dev.landing.controle_coleta` (managed, vazia) criada por `infra/unity_catalog/02_controle_coleta.sql`; notebook `notebooks/01_coleta/01_coletar_cvm.ipynb` importando o `src/` no Databricks (células 1 a 3). Branch `feat/coleta-cvm`, último commit `5701a53`, ainda sem PR.
+- Pendências: trocar a credencial Git por PAT com e-mail `noreply`; ativar file events na semana 4; verificar e-mail dos commits antigos da `main`; proteção da `main` na semana de CI/CD; explorar CDA, companhias e FCA quando entrarem no pipeline.
+- Próximo passo (Sessão 8): PAT no Databricks; parte 7.4.3 (notebook de coleta: tabela de controle, download, extração, registro); parte 7.5 (executar, validar a landing, abrir o PR).
